@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { ReloadIcon } from "@radix-ui/react-icons"
 import axios from "axios"
 import { X } from "lucide-react"
-import { useContext, useState } from "react"
+import { useContext, useRef, useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
@@ -16,9 +16,9 @@ import { Textarea } from "@/components/ui/textarea"
 import { useToast } from "@/hooks/use-toast"
 
 const schema = z.object({
-  name: z.string().min(1, "El nombre es requerido"),
-  email: z.string().email("Email inválido"),
-  message: z.string().min(10, "El mensaje debe tener al menos 10 caracteres"),
+  name: z.string().trim().min(1, "El nombre es requerido").max(100, "El nombre es demasiado largo"),
+  email: z.string().trim().max(254, "Email demasiado largo").email("Email inválido"),
+  message: z.string().trim().min(10, "El mensaje debe tener al menos 10 caracteres").max(2000, "El mensaje es demasiado largo"),
 })
 
 type FormValues = z.infer<typeof schema>
@@ -27,6 +27,7 @@ export function ContactForm() {
   const { toast } = useToast()
   const { showContact, setShowContact } = useContext(ContactContext)
   const [isLoading, setIsLoading] = useState(false)
+  const website = useRef<HTMLInputElement>(null)
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -40,7 +41,7 @@ export function ContactForm() {
   async function onSubmit(data: FormValues) {
     setIsLoading(true)
     try {
-      const response = await axios.post("/api/contact", data)
+      const response = await axios.post("/api/contact", { ...data, website: website.current?.value ?? "" })
       const result = response.data
 
       if (result.success) {
@@ -58,10 +59,13 @@ export function ContactForm() {
           className: "bg-red-500 text-white",
         })
       }
-    } catch {
+    } catch (error) {
+      const description = axios.isAxiosError(error) && error.response?.status === 429
+        ? "Has enviado varios mensajes. Espera unos minutos antes de volver a intentarlo."
+        : "Hubo un problema al enviar el mensaje. Inténtalo de nuevo más tarde."
       toast({
         title: "Error",
-        description: "Hubo un problema al enviar el mensaje. Inténtalo de nuevo más tarde.",
+        description,
         className: "bg-red-500 text-white",
       })
     } finally {
@@ -90,6 +94,10 @@ export function ContactForm() {
               >
                 <X className="h-4 w-4" />
               </button>
+
+              <div hidden>
+                <input ref={website} type="text" name="website" tabIndex={-1} autoComplete="off" />
+              </div>
 
               <FormField
                 control={form.control}
