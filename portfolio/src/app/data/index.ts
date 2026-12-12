@@ -213,7 +213,6 @@ export const experiences = [
     company: "ISDI Coders",
     description: [
       "Inicié a formarme de manera autodidacta en noviembre de 2023, y más tarde me uní al bootcamp de ISDI Coders con más de 1000h, donde adquirí conocimientos en el stack MERN, JavaScript, React, HTML, CSS, TailwindCSS, Node.js, Express, MongoDB y testing con Mocha & Chai.",
-      "Ahora estoy en busca de mi primera oportunidad como desarrollador. Estoy convencido de que nunca es tarde para seguir tus pasiones y estoy decidido a encontrar un lugar donde pueda aplicar mis habilidades, aprender y crecer. Sin juniors no hay seniors, y estoy listo para aportar mi entusiasmo y dedicación a cualquier equipo que me dé la oportunidad.",
     ],
   },
   {
